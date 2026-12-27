@@ -1,6 +1,6 @@
 # Helium × Matugen
 
-![Helium themed with Matugen](assets/preview.png)
+![Helium themed with Matugen](assets/image.png)
 
 Theme [Helium](https://helium.computer/) (Chromium 159+) from your Matugen palette.
 Helium removed the in-browser color picker, but still has Chromium's full Material
