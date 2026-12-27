@@ -23,8 +23,11 @@ or installing an extension**.
    its own Preferences (`browser.theme.user_color2`, etc.), so the theme survives
    restarts.
 
-If Helium is **not** running, `apply.py` writes those Preferences directly instead
-(theme applies on next launch).
+Because `apply.py` runs as Matugen's `post_hook`, **any wallpaper switch that runs
+Matugen updates Helium's colors automatically, live, with no browser restart**.
+This includes Quickshell/illogical-impulse's `switchwall.sh` (as long as
+`enableAppsAndShell` is enabled). If Helium is **not** running, `apply.py` writes
+those Preferences directly instead (theme applies on next launch).
 
 ## Setup
 
