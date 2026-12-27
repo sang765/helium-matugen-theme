@@ -1,0 +1,6 @@
+# Add this block to ~/.config/matugen/config.toml
+# (install.sh does this automatically, using this project's absolute path).
+[templates.helium]
+input_path = '/path/to/helium-matugen-theme/templates/helium-matugen.json'
+output_path = '~/.local/state/helium-matugen-theme.json'
+post_hook = 'python3 /path/to/helium-matugen-theme/apply.py'

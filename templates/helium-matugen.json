@@ -1,0 +1,8 @@
+{
+  "source": "{{ colors.source_color.default.hex }}",
+  "primary": "{{ colors.primary.default.hex }}",
+  "secondary": "{{ colors.secondary.default.hex }}",
+  "tertiary": "{{ colors.tertiary.default.hex }}",
+  "is_dark_mode": <* if {{ is_dark_mode }} *>true<* else *>false<* endif *>,
+  "mode": "{{ mode }}"
+}
