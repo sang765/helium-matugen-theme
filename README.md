@@ -70,6 +70,17 @@ Example post_hook:
 post_hook = 'python3 /path/to/helium-matugen-theme/apply.py --from primary --variant expressive'
 ```
 
+## Uninstall
+
+```bash
+./uninstall.sh
+```
+
+Removes the `[templates.helium]` block, the `--remote-debugging-port` flag, the
+generated color state file, and restores Helium's default theme (restart Helium
+once to drop the debugging flag). Backups of edited config files are created.
+Use `./uninstall.sh --keep-theme` to keep Helium's current colors.
+
 ## Notes & security
 
 - `--remote-debugging-port=9222` binds to `127.0.0.1` only, but any local process

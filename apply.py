@@ -178,7 +178,17 @@ def script_for(argb: int, dark: bool, variant: int) -> str:
     )
 
 
-def apply_live(port: int, argb: int, dark: bool, variant: int) -> bool:
+def reset_script() -> str:
+    return (
+        "(async () => {"
+        " const m = await import('chrome://resources/cr_components/theme_color_picker/theme_color_picker.mojom-webui.js');"
+        " await m.browserProxyFactory.getInstance().handler.setGreyDefaultColor();"
+        " return 'ok';"
+        "})()"
+    )
+
+
+def apply_live(port: int, expression: str) -> bool:
     base = f"http://127.0.0.1:{port}"
     try:
         version = http_json(f"{base}/json/version")
@@ -213,7 +223,6 @@ def apply_live(port: int, argb: int, dark: bool, variant: int) -> bool:
 
         page = WebSocket(settings["webSocketDebuggerUrl"])
         try:
-            expression = script_for(argb, dark, variant)
             last_err = None
             for _ in range(15):
                 try:
@@ -271,6 +280,27 @@ def apply_preferences(prefs_path: Path, argb: int, dark: bool, variant: int) -> 
     return True
 
 
+def reset_preferences(prefs_path: Path) -> bool:
+    if not prefs_path.is_file():
+        return False
+    data = json.loads(prefs_path.read_text())
+    theme = data.get("browser", {}).get("theme", {})
+    if "user_color2" not in theme and not theme.get("is_grayscale2"):
+        return True  # already default
+    theme.update({
+        "user_color2": 0,
+        "color_scheme2": 0,
+        "color_variant2": 0,
+        "is_grayscale2": True,
+        "follows_system_colors": False,
+    })
+    data.setdefault("extensions", {}).setdefault("theme", {})["id"] = ""
+    tmp = prefs_path.with_name(prefs_path.name + ".matugen.tmp")
+    tmp.write_text(json.dumps(data, separators=(",", ":")))
+    os.replace(tmp, prefs_path)
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Apply matugen colors to Helium")
     parser.add_argument("theme_json", nargs="?", default=str(DEFAULT_OUTPUT),
@@ -285,7 +315,22 @@ def main():
                         help="path to Helium's Preferences file (fallback only)")
     parser.add_argument("--no-live", action="store_true",
                         help="write Preferences directly instead of using CDP")
+    parser.add_argument("--reset", action="store_true",
+                        help="restore Helium's default (grayscale) theme")
     args = parser.parse_args()
+
+    if args.reset:
+        if not args.no_live and apply_live(args.port, reset_script()):
+            print("[helium-matugen] restored Helium's default theme live")
+            return 0
+        if helium_running():
+            print("[helium-matugen] Helium is running but CDP is unavailable; default theme not reset.",
+                  file=sys.stderr)
+            return 1
+        if reset_preferences(Path(args.prefs).expanduser()):
+            print("[helium-matugen] restored default theme in Preferences")
+            return 0
+        return 1
 
     data = json.loads(Path(args.theme_json).read_text())
     if args.role not in data:
@@ -295,7 +340,7 @@ def main():
     dark = bool(data.get("is_dark_mode", True))
     variant = VARIANTS[args.variant]
 
-    if not args.no_live and apply_live(args.port, argb, dark, variant):
+    if not args.no_live and apply_live(args.port, script_for(argb, dark, variant)):
         print(f"[helium-matugen] applied #{argb & 0xFFFFFF:06x} live (mode={'dark' if dark else 'light'}, variant={args.variant})")
         return 0
 
